@@ -62,5 +62,6 @@ Stack: **TypeScript (ESM, `"type":"module"`)** run via **Node native type-stripp
 * **Reserved panel rows**: Todos = header + 7 content (`padToMin`), grows past reserved only when content exceeds it; caps at `todosMax` with a ` … +N more` footer. MCP is **not** reserved: it renders exactly one row per configured server and is **hidden entirely** (`return []`) when no servers are configured.
 * **Defaults**: sidebar width `45`, `todosMax` `7` (todos viewport, 1-100), `scrollSpeed` `3`. Persisted to `~/.pi/agent/sidebar-tui.json` (corrupt/out-of-range → defaults).
 * **Release workflow**: bump `version` in `package.json` → add a `## [version] - YYYY-MM-DD` section to `CHANGELOG.md` (move `[Unreleased]` content in) → `git commit` + `git push origin main` → `npm publish`. The **lockfile root `version` is intentionally left stale** (repo convention; don't "fix" it).
+* **pi versions**: `pi-guard.ts` `VERIFIED_PI_LINES` lists the pi `major.minor` lines the suite was run on; add the new line when releasing against a new pi, or users see a one-time "not tested" notice.
 * **Publish `files`**: only `*.ts` + `panels/**/*.ts` are shipped (tests excluded).
 * **Shortcut mismatch**: code registers `ctrl+shift+t`; README's "Ctrl+Shift+S" note is stale.

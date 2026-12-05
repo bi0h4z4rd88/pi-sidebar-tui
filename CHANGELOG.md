@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **Load-time guard**: each command and shortcut registers on its own. A pi that drops `registerCommand`/`registerShortcut` or rejects one control (a key it reserves, say) now loses that control with one warning, instead of throwing while the package loads and taking every panel with it.
+- **Untested pi notice**: a pi outside the tested release lines (1.2 through 1.8; `VERIFIED_PI_LINES` in `pi-guard.ts`) is named once at session start. The sidebar keeps running either way.
+
 ## [1.7.8] - 2026-10-05
 
 ### Added

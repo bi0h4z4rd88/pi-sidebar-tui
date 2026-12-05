@@ -7,6 +7,7 @@ import { SidebarCompositor } from "./compositor.ts";
 import { getMcpServers, invalidateMcpCache, type LiveMcpTool } from "./mcp.ts";
 import { loadCavemanConfig, resolveCavemanLevel, cavemanInterval, type CavemanConfig } from "./caveman.ts";
 import { setPiTheme } from "./colors.ts";
+import { createWarner, guardRegistration, piVersion, versionNotice } from "./pi-guard.ts";
 
 const TODO_TOOL_PATTERN = /todo/i;
 const WRITE_TOOLS = new Set(["write", "edit", "bash", "computer"]);
@@ -196,6 +197,9 @@ function updateContextUsage(ctx: any): void {
 }
 
 export default function piSidebar(pi: ExtensionAPI) {
+  // Commands and shortcuts register while the package loads, where a throw unloads every panel. See pi-guard.ts.
+  const warner = createWarner();
+  pi = guardRegistration(pi, warner);
   let currentCwd: string | undefined = process.cwd();
   let requestRender: (() => void) | null = null;
   let tuiRef: any = null;
@@ -259,6 +263,9 @@ export default function piSidebar(pi: ExtensionAPI) {
   };
 
   pi.on("session_start", async (_event, ctx) => {
+    warner.attach((message, level) => ctx.ui?.notify?.(message, level));
+    const piNotice = versionNotice(piVersion());
+    if (piNotice) warner.warn("pi-version", piNotice);
     sessionManager = ctx.sessionManager;
     sessionTitle = ctx.sessionManager.getSessionName() ?? inferSessionTitle(ctx.sessionManager) ?? null;
     // Seed todos from session history so the panel is correct on resume/branch
