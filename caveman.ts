@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { dbg } from "./debug.ts";
 
 // Read-only view of the pi-caveman extension's state. The sidebar is a separate
 // pi extension and cannot import pi-caveman (that would couple the two and pull
@@ -77,7 +78,8 @@ export function loadCavemanConfig(explicitPath?: string): CavemanConfig {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
-  } catch {
+  } catch (err) {
+    dbg("caveman config parse", err);
     return { ...DEFAULT_CAVEMAN_CONFIG, present: true };
   }
   if (typeof parsed !== "object" || parsed === null) {

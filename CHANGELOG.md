@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.9] - 2026-12-30
+
+### Added
+
+- **`PI_SIDEBAR_DEBUG=1` env var**: surfaces the errors the sidebar normally swallows (resilience: a panel must never crash the host TUI) to stderr as `[pi-sidebar:<where>] <stack>`. Silent and behavior-neutral when unset — useful for field debugging without changing anything.
+
+### Changed
+
+- Width validation in `/sidebar-tui width` now uses the shared `MIN_SIDEBAR_WIDTH` / `MAX_SIDEBAR_WIDTH` constants from `config.ts` instead of hardcoded `10` / `120` (single source of truth; the usage message now reflects the actual bounds).
+- `AGENTS.md`: corrected the stale shortcut-mismatch note — the toggle shortcut is `ctrl+shift+t` across code, README, and CHANGELOG.
+
 ## [1.7.8] - 2026-10-05
 
 ### Added

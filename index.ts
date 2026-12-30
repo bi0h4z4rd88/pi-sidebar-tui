@@ -1,5 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { loadSidebarSettings, getAutoCompactEnabled, saveSidebarSettings, MIN_TODOS_MAX, MAX_TODOS_MAX, MIN_SCROLL_SPEED, MAX_SCROLL_SPEED } from "./config.ts";
+import { loadSidebarSettings, getAutoCompactEnabled, saveSidebarSettings, MIN_SIDEBAR_WIDTH, MAX_SIDEBAR_WIDTH, MIN_TODOS_MAX, MAX_TODOS_MAX, MIN_SCROLL_SPEED, MAX_SCROLL_SPEED } from "./config.ts";
 import type { TodoItem, SidebarContext, CtxSample } from "./types.ts";
 import { parseTodos, reconstructTodosFromBranch } from "./parse-todos.ts";
 import { getWorkspaceData, invalidateWorkspaceCache } from "./workspace.ts";
@@ -7,6 +7,7 @@ import { SidebarCompositor } from "./compositor.ts";
 import { getMcpServers, invalidateMcpCache, type LiveMcpTool } from "./mcp.ts";
 import { loadCavemanConfig, resolveCavemanLevel, cavemanInterval, type CavemanConfig } from "./caveman.ts";
 import { setPiTheme } from "./colors.ts";
+import { dbg } from "./debug.ts";
 
 const TODO_TOOL_PATTERN = /todo/i;
 const WRITE_TOOLS = new Set(["write", "edit", "bash", "computer"]);
@@ -62,8 +63,8 @@ function inferThinkingLevel(sm: any): string | null {
         return e.thinkingLevel;
       }
     }
-  } catch {
-    // ignore
+  } catch (err) {
+    dbg("inferThinkingLevel", err);
   }
   return null;
 }
@@ -97,8 +98,8 @@ async function generateTitleWithModel(prompt: string, ctx: any, onTitle: (t: str
     const message = await (stream as any).result();
     const text = (message.content as any[]).find((c: any) => c.type === "text")?.text?.trim() ?? "";
     if (text.length > 0 && text.length <= 80) onTitle(text.slice(0, 60));
-  } catch {
-    // fallback already set
+  } catch (err) {
+    dbg("generateTitleWithModel", err); // fallback already set
   }
 }
 
@@ -117,8 +118,8 @@ function inferSessionTitle(sm: any): string | null {
           : "";
       if (text.trim()) return summarizePrompt(text);
     }
-  } catch {
-    // ignore
+  } catch (err) {
+    dbg("inferSessionTitle", err);
   }
   return null;
 }
@@ -190,8 +191,8 @@ function updateContextUsage(ctx: any): void {
     if (model?.name) currentModel = model.name;
     else if (model?.id) currentModel = model.id;
     modelProvider = (model as any)?.provider ?? (model as any)?.backend ?? null;
-  } catch {
-    // ignore
+  } catch (err) {
+    dbg("updateContextUsage", err);
   }
 }
 
@@ -208,7 +209,8 @@ export default function piSidebar(pi: ExtensionAPI) {
       const tools = pi.getAllTools?.();
       if (!Array.isArray(tools)) return null;
       return tools.filter((t: any) => typeof t?.name === "string" && t.name.startsWith("mcp__"));
-    } catch {
+    } catch (err) {
+      dbg("liveMcpToolsProvider", err);
       return null;
     }
   };
@@ -574,8 +576,8 @@ export default function piSidebar(pi: ExtensionAPI) {
 
       if (cmd === "width") {
         const n = parseInt(parts[1] ?? "", 10);
-        if (isNaN(n) || n < 10 || n > 120) {
-          (ctx as any).ui?.notify?.("Usage: /sidebar-tui width <10-120>", "warning");
+        if (isNaN(n) || n < MIN_SIDEBAR_WIDTH || n > MAX_SIDEBAR_WIDTH) {
+          (ctx as any).ui?.notify?.(`Usage: /sidebar-tui width <${MIN_SIDEBAR_WIDTH}-${MAX_SIDEBAR_WIDTH}>`, "warning");
           return;
         }
         sidebarWidth = n;

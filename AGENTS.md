@@ -63,4 +63,4 @@ Stack: **TypeScript (ESM, `"type":"module"`)** run via **Node native type-stripp
 * **Defaults**: sidebar width `45`, `todosMax` `7` (todos viewport, 1-100), `scrollSpeed` `3`. Persisted to `~/.pi/agent/sidebar-tui.json` (corrupt/out-of-range → defaults).
 * **Release workflow**: bump `version` in `package.json` → add a `## [version] - YYYY-MM-DD` section to `CHANGELOG.md` (move `[Unreleased]` content in) → `git commit` + `git push origin main` → `npm publish`. The **lockfile root `version` is intentionally left stale** (repo convention; don't "fix" it).
 * **Publish `files`**: only `*.ts` + `panels/**/*.ts` are shipped (tests excluded).
-* **Shortcut mismatch**: code registers `ctrl+shift+t`; README's "Ctrl+Shift+S" note is stale.
+* **Toggle shortcut** is `ctrl+shift+t` (code, README, and CHANGELOG all agree; it moved off `Ctrl+Shift+S` in v1.x to avoid a pi-web-access conflict).

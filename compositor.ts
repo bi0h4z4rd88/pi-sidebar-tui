@@ -2,6 +2,7 @@ import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import type { SidebarContext } from "./types.ts";
 import { renderSidebar, type PanelSlot } from "./sidebar.ts";
 import { dim } from "./colors.ts";
+import { dbg } from "./debug.ts";
 
 // No background by default so terminal transparency shows through.
 // Set PI_SIDEBAR_BG="#rrggbb" to paint an opaque panel (hides scroll flash).
@@ -135,8 +136,9 @@ export class SidebarCompositor {
           if (!didThrow) {
             try {
               self.paintInternal(forceFullPaint, false);
-            } catch {
+            } catch (err) {
               // Sidebar painting must never break pi's render cycle.
+              dbg("paint", err);
             }
           }
         } finally {
@@ -350,7 +352,8 @@ export class SidebarCompositor {
 
     try {
       this.originalWrite(buf);
-    } catch {
+    } catch (err) {
+      dbg("write", err);
       this.cacheValid = false;
       return;
     }
